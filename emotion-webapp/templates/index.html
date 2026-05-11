@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emotion AI — Dashboard d'Analyse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ================= DESIGN SYSTEM ================= */
+    :root {
+      --bg-body: #f9fafb;
+      --bg-card: #ffffff;
+      --border: #e5e7eb;
+      --border-focus: #6366f1;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --text-dim: #9ca3af;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      
+      /* Emotion Colors (Subtle) */
+      --color-primary: #4f46e5;
+      --color-neutral: #6b7280;
+      --color-success: #10b981;
+      --color-warning: #f59e0b;
+      --color-error: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 60px 24px;
+    }
+
+    /* ================= HEADER ================= */
+    .header {
+      margin-bottom: 48px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* ================= MAIN LAYOUT ================= */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 32px;
+    }
+
+    @media (max-width: 850px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ================= CARD STYLES ================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-header h2 {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 24px;
+    }
+
+    /* ================= UPLOAD ZONE ================= */
+    .upload-area {
+      position: relative;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      background: #fcfcfd;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .upload-area:hover, .upload-area.dragging {
+      border-color: var(--border-focus);
+      background: var(--accent-soft);
+    }
+
+    .upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 16px;
+      color: var(--text-dim);
+    }
+
+    .upload-area h3 {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .upload-area p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ================= PREVIEW ================= */
+    .preview-container {
+      margin-top: 24px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #f3f4f6;
+    }
+
+    .preview-img {
+      width: 100%;
+      height: auto;
+      max-height: 400px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 24px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-submit:disabled {
+      background: var(--text-dim);
+      cursor: not-allowed;
+    }
+
+    /* ================= RESULTS PANEL ================= */
+    .results-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Top Result Card */
+    .top-result {
+      text-align: center;
+      padding: 32px 24px;
+    }
+
+    .top-result-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .top-result-value {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .top-result-pct {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 16px;
+    }
+
+    .status-badge.success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .status-badge.warning { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
+    /* Progress Bars */
+    .emotion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .emotion-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .emotion-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .emotion-name { color: var(--text-main); }
+    .emotion-pct { color: var(--text-muted); }
+
+    .progress-track {
+      height: 6px;
+      background: #f3f4f6;
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 100px;
+      width: 0;
+      transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ================= UTILS ================= */
+    .hidden { display: none; }
+    
+    .placeholder-text {
+      text-align: center;
+      color: var(--text-dim);
+      padding: 40px 0;
+      font-size: 14px;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading .spinner { display: block; }
+    .loading .btn-text { display: none; }
+
+    footer {
+      margin-top: 60px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <!-- HEADER -->
+    <header class="header">
+      <h1>Analyseur d'Expressions</h1>
+      <p>Outil d'intelligence artificielle pour la détection automatisée des émotions faciales.</p>
+    </header>
+
+    <!-- DASHBOARD -->
+    <div class="dashboard-grid">
+      
+      <!-- LEFT: UPLOAD -->
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <h2>Source de données</h2>
+          </div>
+          <div class="card-body">
+            <div class="upload-area" id="uploadZone">
+              <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+              <h3>Sélectionner une image</h3>
+              <p>Glissez un fichier ou cliquez pour parcourir</p>
+              <input type="file" id="fileInput" accept="image/*" />
+            </div>
+
+            <div id="previewArea" class="hidden">
+              <div class="preview-container">
+                <img id="previewImg" class="preview-img" src="" alt="Aperçu" />
+              </div>
+              <button class="btn-submit" id="analyzeBtn" onclick="analyze()">
+                <div class="spinner"></div>
+                <span class="btn-text">Lancer l'analyse</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: RESULTS -->
+      <section class="results-stack">
+        
+        <!-- TOP EMOTION -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Résultat Principal</h2>
+          </div>
+          <div class="card-body" id="resultPrimary">
+            <div id="placeholder" class="placeholder-text">
+              En attente d'une image pour analyse...
+            </div>
+            
+            <div id="topEmotionContent" class="top-result hidden">
+              <div class="top-result-label">ÉMOTION IDENTIFIÉE</div>
+              <div class="top-result-value">
+                <span id="topEmoji" style="margin-right: 8px;"></span>
+                <span id="topName">-</span>
+              </div>
+              <div class="top-result-pct" id="topPct">0%</div>
+              <div id="statusBadgeContainer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALL EMOTIONS -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Distribution des Probabilités</h2>
+          </div>
+          <div class="card-body" id="resultDetails">
+            <div id="emotionList" class="emotion-list">
+              <!-- JS will inject bars here -->
+              <div class="placeholder-text">Aucune donnée disponible.</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <footer>
+        Système expert basé sur MobileNetV2 &bull; Dataset FER2013 &bull; Version 2.0
+    </footer>
+  </div>
+
+  <script>
+    let currentFile = null;
+
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    const previewImg = document.getElementById('previewImg');
+    const previewArea = document.getElementById('previewArea');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+
+    // Drag & Drop
+    uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragging'); });
+    uploadZone.addEventListener('dragleave', () => { uploadZone.classList.remove('dragging'); });
+    
+    const handleDrop = (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragging');
+      const file = e.dataTransfer ? e.dataTransfer.files[0] : e.target.files[0];
+      if (file && file.type.startsWith('image/')) handleFile(file);
+    };
+
+    uploadZone.addEventListener('drop', handleDrop);
+    fileInput.addEventListener('drop', handleDrop);
+    fileInput.addEventListener('change', (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+    function handleFile(file) {
+      currentFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewArea.classList.remove('hidden');
+        resetResults();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetResults() {
+      document.getElementById('placeholder').classList.remove('hidden');
+      document.getElementById('topEmotionContent').classList.add('hidden');
+      document.getElementById('emotionList').innerHTML = '<div class="placeholder-text">Prêt pour l\'analyse...</div>';
+    }
+
+    async function analyze() {
+      if (!currentFile) return;
+
+      analyzeBtn.classList.add('loading');
+      analyzeBtn.disabled = true;
+
+      const formData = new FormData();
+      formData.append('image', currentFile);
+
+      try {
+        const response = await fetch('/predict', { method: 'POST', body: formData });
+        const data = await response.json();
+
+        if (data.success) {
+          displayResults(data);
+        } else {
+          alert("Erreur: " + data.error);
+        }
+      } catch (err) {
+        alert("Erreur réseau: " + err.message);
+      } finally {
+        analyzeBtn.classList.remove('loading');
+        analyzeBtn.disabled = false;
+      }
+    }
+
+    function displayResults(data) {
+      const top = data.top_emotion;
+      const all = data.emotions;
+
+      // Update Top Emotion
+      document.getElementById('placeholder').classList.add('hidden');
+      document.getElementById('topEmotionContent').classList.remove('hidden');
+      
+      document.getElementById('topEmoji').textContent = top.emoji;
+      document.getElementById('topName').textContent = top.label_fr.toUpperCase();
+      document.getElementById('topPct').textContent = top.percentage + '% de confiance';
+
+      const badgeContainer = document.getElementById('statusBadgeContainer');
+      if (data.face_detected) {
+        badgeContainer.innerHTML = '<span class="status-badge success">Visage détecté</span>';
+      } else {
+        badgeContainer.innerHTML = '<span class="status-badge warning">Analyse globale (aucun visage isolé)</span>';
+      }
+
+      // Update List
+      const listHTML = all.map(em => `
+        <div class="emotion-item">
+          <div class="emotion-info">
+            <span class="emotion-name">${em.emoji} ${em.label_fr}</span>
+            <span class="emotion-pct">${em.percentage}%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${em.percentage}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('emotionList').innerHTML = listHTML;
+    }
+  </script>
+</body>
+</html>

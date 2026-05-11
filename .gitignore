@@ -1,0 +1,15 @@
+# Dataset trop lourd pour GitHub (300 MB)
+fer2013.csv
+
+# Archives et fichiers inutiles
+_archives_projet_obsolete/
+
+# Fichiers générés par Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Fichiers environnements virtuels (au cas où)
+env/
+venv/
+.env
